@@ -16,7 +16,7 @@ roles = {}
 
 @app.route("/")
 def camera():
-    return render_template("index.html")
+    return render_template("viewer.html")
 
 
 @app.route("/viewer")
