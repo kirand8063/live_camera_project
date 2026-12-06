@@ -1,6 +1,16 @@
-<video id="remoteVideo" autoplay playsinline controls></video>
-
-<p id="status">Waiting for camera...</p>
-
-<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
-<script src="/static/viewer.js"></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Live Camera Viewer</title>
+</head>
+<body>
+    <h2>Live Camera Viewer</h2>
+    <p>Camera streaming page is ready.</p>
+    <video id="remoteVideo" autoplay playsinline controls
+           style="width:100%;max-width:700px;background:#222;">
+    </video>
+    <p id="status">Waiting for an authorized camera connection...</p>
+</body>
+</html>
