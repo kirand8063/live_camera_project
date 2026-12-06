@@ -1,0 +1,51 @@
+body {
+    background: #101827;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 700px;
+    margin: 30px auto;
+    padding: 20px;
+    background: #1e293b;
+    border-radius: 15px;
+}
+
+h1 {
+    color: #38bdf8;
+}
+
+video {
+    width: 100%;
+    max-height: 450px;
+    background: black;
+    border-radius: 12px;
+    margin: 15px 0;
+}
+
+button {
+    background: #0284c7;
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    margin: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0369a1;
+}
+
+#stopBtn {
+    background: #dc2626;
+}
+
+#status {
+    color: #facc15;
+    font-weight: bold;
+}
