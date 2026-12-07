@@ -14,7 +14,7 @@ viewer_sid = None
 roles = {}
 
 
-@app.route("/index")
+@app.route("/")
 def home():
     return render_template("index.html")
 
