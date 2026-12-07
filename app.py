@@ -1,4 +1,5 @@
 import os
+import numpy as np
 import time
 import threading
 from datetime import datetime
@@ -14,7 +15,8 @@ camera = cv2.VideoCapture(0)
 face_cascade = cv2.CascadeClassifier(
     cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
 )
-
+if face_cascade.empty():
+    raise RuntimeError("Face cascade file could not be loaded")
 # Shared state protected by a thread lock
 lock = threading.Lock()
 latest_frame = None
