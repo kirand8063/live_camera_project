@@ -109,3 +109,14 @@ function stopCamera() {
 
 document.getElementById("startBtn").onclick = startCamera;
 document.getElementById("stopBtn").onclick = stopCamera;
+
+navigator.mediaDevices.getUserMedia({
+    video: true,
+    audio: false
+})
+.then(stream => {
+    document.getElementById("video").srcObject = stream;
+})
+.catch(error => {
+    console.error("Camera error:", error);
+});
