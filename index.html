@@ -1,9 +1,239 @@
-<video id="localVideo" autoplay muted playsinline></video>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<button id="startBtn">Start Camera</button>
-<button id="stopBtn">Stop Camera</button>
+    <title>AI Live Camera Face Detection</title>
 
-<p id="status">Waiting...</p>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #101827;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
 
-<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
-<script src="/static/camera.js"></script>
+        h1 {
+            color: #38bdf8;
+        }
+
+        .camera-box {
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 15px;
+            background: #1e293b;
+            border-radius: 15px;
+        }
+
+        #output {
+            width: 100%;
+            max-width: 640px;
+            border-radius: 10px;
+            background: #000;
+        }
+
+        button {
+            padding: 12px 22px;
+            margin: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #0284c7;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        #status {
+            color: #facc15;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>AI Live Camera Face Detection</h1>
+
+    <p>Real-time face detection using OpenCV and Flask</p>
+
+    <div class="camera-box">
+
+        <video id="camera"
+               autoplay
+               playsinline
+               muted
+               class="hidden">
+        </video>
+
+        <canvas id="canvas" class="hidden"></canvas>
+
+        <img id="output" alt="Processed camera feed">
+
+        <br>
+
+        <button onclick="startCamera()">
+            Start Camera
+        </button>
+
+        <button onclick="stopCamera()">
+            Stop Camera
+        </button>
+
+        <p id="status">Camera is stopped</p>
+
+    </div>
+
+<script>
+
+const video = document.getElementById("camera");
+const canvas = document.getElementById("canvas");
+const output = document.getElementById("output");
+const statusText = document.getElementById("status");
+
+const context = canvas.getContext("2d");
+
+let stream = null;
+let running = false;
+let processing = false;
+
+async function startCamera() {
+
+    try {
+
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "user",
+                width: { ideal: 640 },
+                height: { ideal: 480 }
+            },
+            audio: false
+        });
+
+        video.srcObject = stream;
+
+        await video.play();
+
+        running = true;
+
+        statusText.textContent = "Camera started. Detecting faces...";
+
+        processFrames();
+
+    } catch (error) {
+
+        statusText.textContent =
+            "Camera error: " + error.message;
+
+    }
+}
+
+async function processFrames() {
+
+    if (!running) return;
+
+    if (
+        !processing &&
+        video.readyState >= 2 &&
+        video.videoWidth > 0
+    ) {
+
+        processing = true;
+
+        try {
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            context.drawImage(
+                video,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+            const blob = await new Promise(resolve => {
+                canvas.toBlob(resolve, "image/jpeg", 0.75);
+            });
+
+            if (!blob) {
+                throw new Error("Could not capture frame");
+            }
+
+            const formData = new FormData();
+
+            formData.append("frame", blob, "camera.jpg");
+
+            const response = await fetch("/process_frame", {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error("Server processing failed");
+            }
+
+            const processedBlob = await response.blob();
+
+            const imageURL = URL.createObjectURL(processedBlob);
+
+            const oldURL = output.dataset.url;
+
+            output.src = imageURL;
+            output.dataset.url = imageURL;
+
+            if (oldURL) {
+                URL.revokeObjectURL(oldURL);
+            }
+
+        } catch (error) {
+
+            statusText.textContent = error.message;
+
+        } finally {
+
+            processing = false;
+
+        }
+    }
+
+    if (running) {
+        setTimeout(processFrames, 150);
+    }
+}
+
+function stopCamera() {
+
+    running = false;
+
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+
+    video.srcObject = null;
+
+    if (output.dataset.url) {
+        URL.revokeObjectURL(output.dataset.url);
+        delete output.dataset.url;
+    }
+
+    output.removeAttribute("src");
+
+    statusText.textContent = "Camera is stopped";
+}
+
+</script>
+
+</body>
+</html>
